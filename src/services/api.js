@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { getToken, logout } from './auth';
 
 // Create axios instance with base URL from environment variables
 const api = axios.create({
@@ -11,14 +12,35 @@ const api = axios.create({
 // Export image server URL for use in components
 export const IMAGE_SERVER_URL = import.meta.env.VITE_IMAGE_SERVER_URL || 'http://localhost:3001';
 
-// Add response interceptor for error handling
+// Añade el JWT del admin a cada petición al back
+api.interceptors.request.use((config) => {
+    const token = getToken();
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+});
+
+// Sesión caducada o sin permisos: cerrar sesión y volver al login
 api.interceptors.response.use(
     (response) => response,
     (error) => {
+        const status = error.response?.status;
+        const isLoginCall = error.config?.url?.includes('/auth/login');
+        if ((status === 401 || status === 403) && !isLoginCall) {
+            logout();
+            if (window.location.pathname !== '/login') {
+                window.location.assign('/login');
+            }
+        }
         console.error('API Error:', error.response || error.message);
         return Promise.reject(error);
     }
 );
+
+export const authApi = {
+    login: (email, password) => api.post('/auth/login', { email, password }),
+};
 
 export const productsApi = {
     getAll: () => api.get('/products/admin/all'),

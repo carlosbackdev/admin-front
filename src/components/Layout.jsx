@@ -1,8 +1,14 @@
 import React from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { logout } from '../services/auth';
 import { LayoutDashboard, Package, Tags, ShoppingCart, Truck, Settings, LogOut, Image, UserPlus } from 'lucide-react';
 
 const Sidebar = () => {
+    const navigate = useNavigate();
+    const handleLogout = () => {
+        logout();
+        navigate('/login', { replace: true });
+    };
     const navItems = [
         { icon: LayoutDashboard, label: 'Resumen', path: '/' },
         { icon: Package, label: 'Productos y stock', path: '/products' },
@@ -49,7 +55,7 @@ const Sidebar = () => {
                 ))}
             </nav>
 
-            <button className="flex items-center gap-3 px-4 py-3 text-zinc-400 hover:text-red-400 transition-colors mt-auto rounded-lg hover:bg-red-500/10">
+            <button type="button" onClick={handleLogout} className="flex items-center gap-3 px-4 py-3 text-zinc-400 hover:text-red-400 transition-colors mt-auto rounded-lg hover:bg-red-500/10">
                 <LogOut size={20} />
                 <span className="font-medium">Cerrar sesión</span>
             </button>
