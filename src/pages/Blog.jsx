@@ -5,6 +5,23 @@ import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Plus, Trash2, Edit, X, Upload, Image as ImageIcon, Cpu } from 'lucide-react';
 
+// Limpia lo que se cuela al copiar y pegar: espacios, comillas o `backticks` de Markdown.
+const toSlug = (value) => value
+    .trim()
+    .replace(/[`'"´]/g, '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+
+const cleanTags = (value) => value
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter(Boolean)
+    .join(', ');
+
 const ONBOARD_POST_TEMPLATE = {
     title: 'Cómo estamos construyendo el ordenador de a bordo MotoGear',
     slug: 'como-construimos-ordenador-bordo-motogear',
@@ -163,7 +180,7 @@ const Blog = () => {
     const validateForm = () => {
         const errors = {};
         if (!formData.title.trim()) errors.title = 'El título es requerido';
-        if (!formData.slug.trim()) errors.slug = 'El slug es requerido';
+        if (!toSlug(formData.slug || '')) errors.slug = 'El slug es requerido';
         if (!formData.excerpt.trim()) errors.excerpt = 'El resumen es requerido';
         if (!formData.content.trim()) errors.content = 'El contenido es requerido';
         if (!editingPost && !imageFile && !formData.imageUrl) {
@@ -197,6 +214,12 @@ const Blog = () => {
 
             const postData = {
                 ...formData,
+                title: (formData.title || '').trim(),
+                slug: toSlug(formData.slug || ''),
+                excerpt: (formData.excerpt || '').trim(),
+                content: (formData.content || '').trim(),
+                author: (formData.author || '').trim(),
+                tags: cleanTags(formData.tags || ''),
                 imageUrl,
                 readTime: parseInt(formData.readTime, 10) || 0
             };
@@ -204,6 +227,8 @@ const Blog = () => {
             if (editingPost) {
                 // Update existing post
                 postData.id = editingPost.id;
+                // El back guarda la entidad completa: sin la fecha, la publicación se quedaría sin fecha
+                postData.date = editingPost.date;
                 // Docs say "post" object in query, but standard implementation often uses body.
                 // Assuming body similar to banners based on consistency.
                 await blogApi.update(postData);
