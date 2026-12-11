@@ -67,8 +67,14 @@ export const categoriesApi = {
 export const ordersApi = {
     getByStatus: (status) => api.get(`/orders/admin/status/${status}`),
     getById: (id) => api.get(`/orders/admin/${id}`),
-    updateStatus: (id, status, notes) => api.patch(`/orders/admin/${id}/status`, { status, notes }),
+    updateStatus: (id, status, notes, trackingUrl) => api.patch(`/orders/admin/${id}/status`, { status, notes, trackingUrl }),
+    retryShipmentEmail: (id) => api.post(`/orders/admin/${id}/shipment-email`),
     delete: (id) => api.delete(`/orders/admin/${id}`),
+};
+
+export const customersApi = {
+    getAll: (query) => api.get('/users/admin', { params: new URLSearchParams(query) }),
+    getById: (id) => api.get(`/users/admin/${id}`),
 };
 
 export const leadsApi = {
