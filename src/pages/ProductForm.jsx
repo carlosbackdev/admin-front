@@ -598,8 +598,11 @@ const ProductForm = () => {
                     <h3 className="text-lg font-semibold mb-4 text-zinc-200">Envío y entrega</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                            <label className="block text-sm font-medium mb-2 text-slate-400">Gastos de envío</label>
+                            <label htmlFor="product-shipping-cost" className="block text-sm font-medium mb-2 text-slate-400">
+                                Gastos de envío por unidad
+                            </label>
                             <input
+                                id="product-shipping-cost"
                                 type="number"
                                 name="shippingCost"
                                 value={formData.shippingCost}
@@ -607,7 +610,11 @@ const ProductForm = () => {
                                 className="input"
                                 step="0.01"
                                 min="0"
+                                aria-describedby="product-shipping-cost-help"
                             />
+                            <p id="product-shipping-cost-help" className="mt-2 text-xs text-zinc-400">
+                                Se suman en pedidos inferiores a 50 €. Si ningún producto tiene una tarifa, se cobra 1,99 € por pedido.
+                            </p>
                         </div>
 
                         <div>

@@ -94,6 +94,9 @@ function OrderDetailContent({ initialOrder }) {
                             ) : `Usuario #${order.userId}`}
                         </dd></div>
                         <div><dt className="text-zinc-400">Estado</dt><dd>{ORDER_STATUS_LABELS[order.status]}</dd></div>
+                        {order.shippingCost != null && (
+                            <div><dt className="text-zinc-400">Gastos de envío</dt><dd>{formatMoney(order.shippingCost)}</dd></div>
+                        )}
                         <div><dt className="text-zinc-400">Total</dt><dd>{formatMoney(order.total)}</dd></div>
                         <div><dt className="text-zinc-400">Fecha del pedido</dt><dd>{formatDateTime(order.createdAt)}</dd></div>
                         {order.notes && <div><dt className="text-zinc-400">Notas</dt><dd className="whitespace-pre-wrap">{order.notes}</dd></div>}
