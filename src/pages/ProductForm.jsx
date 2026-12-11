@@ -599,7 +599,7 @@ const ProductForm = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
                             <label htmlFor="product-shipping-cost" className="block text-sm font-medium mb-2 text-slate-400">
-                                Coste de envío del producto (referencia)
+                                Gastos de envío por unidad
                             </label>
                             <input
                                 id="product-shipping-cost"
@@ -613,7 +613,7 @@ const ProductForm = () => {
                                 aria-describedby="product-shipping-cost-help"
                             />
                             <p id="product-shipping-cost-help" className="mt-2 text-xs text-zinc-400">
-                                El cliente paga la tarifa de la tienda, que se calcula en el carrito.
+                                Se suman en pedidos inferiores a 50 €. Si ningún producto tiene una tarifa, se cobra 1,99 € por pedido.
                             </p>
                         </div>
 
