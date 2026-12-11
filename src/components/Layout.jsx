@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { logout } from '../services/auth';
-import { LayoutDashboard, Package, Tags, ShoppingCart, Truck, Settings, LogOut, Image, UserPlus } from 'lucide-react';
+import { LayoutDashboard, Package, Tags, ShoppingCart, Truck, Settings, LogOut, Image, UserPlus, Users } from 'lucide-react';
 
 const Sidebar = () => {
     const navigate = useNavigate();
@@ -14,7 +14,8 @@ const Sidebar = () => {
         { icon: Package, label: 'Productos y stock', path: '/products' },
         { icon: Tags, label: 'Categorías', path: '/categories' },
         { icon: ShoppingCart, label: 'Pedidos', path: '/orders' },
-        { icon: UserPlus, label: 'Leads', path: '/leads' },
+        { icon: Users, label: 'Clientes', path: '/customers' },
+        { icon: UserPlus, label: 'Consultas', path: '/leads' },
         { icon: Truck, label: 'Seguimiento', path: '/tracking' },
         { icon: Image, label: 'Banners', path: '/banners' },
         { icon: LayoutDashboard, label: 'Blog', path: '/blog' },

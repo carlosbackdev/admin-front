@@ -1,13 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { leadsApi } from '../services/api';
+import { INQUIRY_SOURCE_LABELS } from '../services/adminDisplay';
 import { Table } from '../components/ui/Table';
 import { Card } from '../components/ui/Card';
 import { Mail } from 'lucide-react';
-
-const SOURCE_LABELS = {
-    EARLY_ACCESS: 'Acceso anticipado',
-    COMPATIBILITY: 'Compatibilidad',
-};
 
 const Leads = () => {
     const [leads, setLeads] = useState([]);
@@ -32,16 +28,16 @@ const Leads = () => {
 
     return (
         <div className="animate-fade-in">
-            <h1 className="mb-2">Leads</h1>
+            <h1 className="mb-2">Consultas</h1>
             <p className="text-sm text-zinc-400 mb-6">
-                Interés registrado desde la web en productos todavía no disponibles (ordenador de a bordo).
+                Mensajes del formulario de contacto, consultas de compatibilidad y solicitudes de acceso anticipado.
             </p>
 
             <Card>
                 {loading ? (
-                    <div className="p-8 text-center text-slate-400">Cargando leads...</div>
+                    <div className="p-8 text-center text-slate-400">Cargando consultas…</div>
                 ) : leads.length === 0 ? (
-                    <div className="p-8 text-center text-slate-400">Todavía no hay leads registrados</div>
+                    <div className="p-8 text-center text-slate-400">Todavía no hay consultas registradas</div>
                 ) : (
                     <Table headers={['Fecha', 'Nombre', 'Email', 'Moto', 'Origen', 'Producto', 'Mensaje']}>
                         {leads.map((lead) => (
@@ -61,7 +57,7 @@ const Leads = () => {
                                     {lead.motorcycleModel}
                                     {lead.motorcycleYear ? ` (${lead.motorcycleYear})` : ''}
                                 </td>
-                                <td>{SOURCE_LABELS[lead.source] || lead.source}</td>
+                                <td>{INQUIRY_SOURCE_LABELS[lead.source] || lead.source}</td>
                                 <td>{lead.productSlug || '—'}</td>
                                 <td className="max-w-xs truncate" title={lead.message || ''}>
                                     {lead.message || '—'}

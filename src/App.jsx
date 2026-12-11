@@ -8,6 +8,9 @@ import Products from './pages/Products';
 import ProductForm from './pages/ProductForm';
 import Categories from './pages/Categories';
 import Orders from './pages/Orders';
+import OrderDetail from './pages/OrderDetail';
+import Customers from './pages/Customers';
+import CustomerDetail from './pages/CustomerDetail';
 import Leads from './pages/Leads';
 import Tracking from './pages/Tracking';
 import Settings from './pages/Settings';
@@ -25,6 +28,9 @@ function App() {
         <Route path="products/edit/:id" element={<ProductForm />} />
         <Route path="categories" element={<Categories />} />
         <Route path="orders" element={<Orders />} />
+        <Route path="orders/:id" element={<OrderDetail />} />
+        <Route path="customers" element={<Customers />} />
+        <Route path="customers/:id" element={<CustomerDetail />} />
         <Route path="leads" element={<Leads />} />
         <Route path="tracking" element={<Tracking />} />
         <Route path="banners" element={<Banners />} />

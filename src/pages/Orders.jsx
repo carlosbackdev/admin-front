@@ -1,142 +1,98 @@
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ordersApi } from '../services/api';
+import { formatDate, formatMoney, ORDER_STATUS_LABELS } from '../services/adminDisplay';
+import { useAdminResource } from '../hooks/useAdminResource';
 import { Table } from '../components/ui/Table';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
-import { Eye, Trash2, CheckCircle, Truck, XCircle, Clock } from 'lucide-react';
-
-const ORDER_STATUSES = ['PENDING', 'PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
 
 const Orders = () => {
-    const [orders, setOrders] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [currentStatus, setCurrentStatus] = useState('PENDING');
-    const [selectedOrder, setSelectedOrder] = useState(null);
+    const [params, setParams] = useSearchParams();
+    const requestedStatus = params.get('status');
+    const status = Object.hasOwn(ORDER_STATUS_LABELS, requestedStatus) ? requestedStatus : 'PENDING';
+    const { data: orders, error, loading, reload } = useAdminResource(ordersApi.getByStatus, status);
+    const [busy, setBusy] = useState(false);
+    const [actionError, setActionError] = useState('');
 
-    useEffect(() => {
-        loadOrders();
-    }, [currentStatus]);
-
-    const loadOrders = async () => {
-        setLoading(true);
+    const changeOrder = async (action, errorMessage) => {
+        setActionError('');
+        setBusy(true);
         try {
-            const response = await ordersApi.getByStatus(currentStatus);
-            setOrders(response.data);
-        } catch (error) {
-            console.error('Failed to load orders', error);
-            setOrders([]);
+            await action();
+            reload();
+        } catch {
+            setActionError(errorMessage);
         } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleStatusUpdate = async (id, newStatus) => {
-        try {
-            await ordersApi.updateStatus(id, newStatus, `Status updated to ${newStatus}`);
-            loadOrders();
-        } catch (error) {
-            console.error('Failed to update status', error);
-            alert('Failed to update status');
-        }
-    };
-
-    const handleDelete = async (id) => {
-        if (window.confirm('Are you sure you want to delete this order?')) {
-            try {
-                await ordersApi.delete(id);
-                setOrders(orders.filter(o => o.id !== id));
-            } catch (error) {
-                console.error('Failed to delete order', error);
-                alert('Failed to delete order');
-            }
-        }
-    };
-
-    const getStatusColor = (status) => {
-        switch (status) {
-            case 'PENDING': return 'text-yellow-400';
-            case 'PAID': return 'text-blue-400';
-            case 'PROCESSING': return 'text-purple-400';
-            case 'SHIPPED': return 'text-indigo-400';
-            case 'DELIVERED': return 'text-green-400';
-            case 'CANCELLED': return 'text-red-400';
-            default: return 'text-slate-400';
+            setBusy(false);
         }
     };
 
     return (
         <div className="animate-fade-in">
-            <h1 className="mb-6">Orders</h1>
-
-            <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
-                {ORDER_STATUSES.map((status) => (
+            <h1 className="mb-6">Pedidos</h1>
+            <div className="mb-6 flex gap-2 overflow-x-auto pb-2" aria-label="Estado del pedido">
+                {Object.entries(ORDER_STATUS_LABELS).map(([value, label]) => (
                     <button
-                        key={status}
-                        onClick={() => setCurrentStatus(status)}
-                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${currentStatus === status
-                                ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30'
-                                : 'bg-slate-800/50 text-slate-400 hover:bg-slate-800 hover:text-white'
-                            }`}
+                        key={value}
+                        type="button"
+                        aria-pressed={status === value}
+                        onClick={() => { setParams({ status: value }); setActionError(''); }}
+                        className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium ${status === value
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-slate-800/50 text-slate-400 hover:text-white'}`}
                     >
-                        {status}
+                        {label}
                     </button>
                 ))}
             </div>
 
+            {actionError && <p role="alert" className="mb-4 text-red-400">{actionError}</p>}
             <Card>
-                {loading ? (
-                    <div className="p-8 text-center text-slate-400">Loading orders...</div>
-                ) : orders.length === 0 ? (
-                    <div className="p-8 text-center text-slate-400">No orders found with status {currentStatus}</div>
-                ) : (
-                    <Table headers={['ID', 'User ID', 'Total', 'Date', 'Status', 'Actions']}>
-                        {orders.map((order) => (
+                {loading && <p className="p-6 text-zinc-400">Cargando pedidos…</p>}
+                {error && <p role="alert" className="p-6 text-red-400">No se han podido cargar los pedidos.</p>}
+                {orders?.length === 0 && <p className="p-6 text-zinc-400">No hay pedidos en este estado.</p>}
+                {orders?.length > 0 && (
+                    <Table headers={['Pedido', 'Cliente', 'Total', 'Fecha', 'Estado', 'Acciones']}>
+                        {orders.map(order => (
                             <tr key={order.id}>
-                                <td>#{order.id}</td>
-                                <td>User #{order.userId}</td>
-                                <td className="font-mono">${order.total}</td>
-                                <td>{new Date(order.createdAt).toLocaleDateString()}</td>
+                                <td><Link className="text-blue-400 hover:underline" to={`/orders/${order.id}`}>#{order.id}</Link></td>
                                 <td>
-                                    <span className={`font-medium ${getStatusColor(order.status)}`}>
-                                        {order.status}
-                                    </span>
+                                    {order.customer ? (
+                                        <>
+                                            <Link className="text-blue-400 hover:underline" to={`/customers/${order.userId}`}>
+                                                {order.customer.fullName}
+                                            </Link>
+                                            <div className="text-xs text-zinc-400">{order.customer.email}</div>
+                                        </>
+                                    ) : `Usuario #${order.userId}`}
                                 </td>
+                                <td className="whitespace-nowrap font-mono">{formatMoney(order.total)}</td>
+                                <td>{formatDate(order.createdAt)}</td>
+                                <td>{ORDER_STATUS_LABELS[order.status]}</td>
                                 <td>
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <Link className="text-blue-400 hover:underline" to={`/orders/${order.id}`}>
+                                            {order.status === 'PROCESSING' ? 'Preparar envío' : 'Ver detalle'}
+                                        </Link>
                                         {order.status === 'PENDING' && (
-                                            <button
-                                                className="p-2 hover:bg-slate-700 rounded text-green-400 transition-colors"
-                                                title="Mark as Paid"
-                                                onClick={() => handleStatusUpdate(order.id, 'PAID')}
-                                            >
-                                                <CheckCircle size={18} />
-                                            </button>
+                                            <Button variant="secondary" disabled={busy} onClick={() => changeOrder(
+                                                () => ordersApi.updateStatus(order.id, 'PAID'),
+                                                'No se ha podido marcar el pedido como pagado.',
+                                            )}>Marcar pagado</Button>
                                         )}
                                         {order.status === 'PAID' && (
-                                            <button
-                                                className="p-2 hover:bg-slate-700 rounded text-purple-400 transition-colors"
-                                                title="Process Order"
-                                                onClick={() => handleStatusUpdate(order.id, 'PROCESSING')}
-                                            >
-                                                <Clock size={18} />
-                                            </button>
+                                            <Button variant="secondary" disabled={busy} onClick={() => changeOrder(
+                                                () => ordersApi.updateStatus(order.id, 'PROCESSING'),
+                                                'No se ha podido poner el pedido en preparación.',
+                                            )}>Poner en preparación</Button>
                                         )}
-                                        {order.status === 'PROCESSING' && (
-                                            <button
-                                                className="p-2 hover:bg-slate-700 rounded text-indigo-400 transition-colors"
-                                                title="Ship Order"
-                                                onClick={() => handleStatusUpdate(order.id, 'SHIPPED')}
-                                            >
-                                                <Truck size={18} />
-                                            </button>
-                                        )}
-                                        {(order.status === 'PENDING' || order.status === 'CANCELLED') && (
-                                            <button
-                                                className="p-2 hover:bg-slate-700 rounded text-red-400 transition-colors"
-                                                onClick={() => handleDelete(order.id)}
-                                            >
-                                                <Trash2 size={18} />
-                                            </button>
+                                        {['PENDING', 'CANCELLED'].includes(order.status) && (
+                                            <Button variant="danger" disabled={busy} onClick={() => {
+                                                if (window.confirm(`¿Eliminar el pedido #${order.id}?`)) {
+                                                    changeOrder(() => ordersApi.delete(order.id), 'No se ha podido eliminar el pedido.');
+                                                }
+                                            }}>Eliminar</Button>
                                         )}
                                     </div>
                                 </td>
