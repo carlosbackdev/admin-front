@@ -16,6 +16,7 @@ import Tracking from './pages/Tracking';
 import Settings from './pages/Settings';
 import Banners from './pages/Banners';
 import Blog from './pages/Blog';
+import DtcCatalog from './pages/DtcCatalog';
 
 function App() {
   return (
@@ -35,6 +36,7 @@ function App() {
         <Route path="tracking" element={<Tracking />} />
         <Route path="banners" element={<Banners />} />
         <Route path="blog" element={<Blog />} />
+        <Route path="dtc" element={<DtcCatalog />} />
         <Route path="settings" element={<Settings />} />
       </Route>
     </Routes>

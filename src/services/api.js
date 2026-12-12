@@ -113,6 +113,15 @@ export const blogApi = {
     delete: (id) => api.delete(`/blog/admin/delete/${id}`),
 };
 
+export const dtcApi = {
+    getAll: () => api.get('/dtc/admin'),
+    create: (entry) => api.post('/dtc/admin', entry),
+    update: (entry) => api.put(
+        `/dtc/admin/${encodeURIComponent(entry.model)}/${encodeURIComponent(entry.guide.code)}`,
+        entry,
+    ),
+};
+
 // Upload API for images
 export const uploadApi = {
     uploadImage: async (file) => {
